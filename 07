@@ -1,0 +1,499 @@
+Prem, your Program 7 – Deploy a Web Application on Kubernetes using Minikube is actually quite easy once you understand the execution order. 😊
+
+I'll explain it as if you're performing the experiment for the first time in your laptop, including:
+
+1. What software you need.
+2. Which application to open.
+3. Commands to execute one by one.
+4. What each command does.
+5. How to verify the output.
+6. How to write the result in your lab exam.
+
+# PROGRAM 7: Deploy a Web Application on Kubernetes Using Minikube
+
+## 1. First, understand what we are doing
+
+[Medium](https://images.openai.com/static-rsc-4/IcLDBj0qoWP-nRyvJlbuGFLRc2vSA0NdNii0lI42njJufq8vgwRbEufG41csu1O5W_kre1GDEId0ZTV5QbpTgNDY31r_yt9Dd3eRhYBHPWBEJerl8j35rbbGlCIDcjDVhqfnVzwoMkW8FF9CfxXRs3G8lQhshI3cTi8cxwlzDF0?purpose=inline)
+
+[blog.devgenius.io](https://blog.devgenius.io/deploying-and-exposing-an-nginx-application-in-kubernetes-using-minikube-ce9f2db0e885?utm_source=chatgpt.com)
+
+We are going to deploy a simple NGINX web application using Kubernetes.
+
+Understand these four terms:
+
+| Term       | Simple meaning                                  |
+| ---------- | ----------------------------------------------- |
+| Docker     | Runs applications inside containers.            |
+| Kubernetes | Manages and controls containers.                |
+| Minikube   | Runs a small Kubernetes cluster on your laptop. |
+| Pod        | Smallest deployable unit in Kubernetes.         |
+
+What will happen?
+
+1. Start Minikube.
+2. Create a Kubernetes Deployment file.
+3. Deploy the NGINX application.
+4. Create a Service to access the application.
+5. Open the application in your browser.
+6. Delete everything after completing the experiment.
+
+Expected output
+
+You should see the NGINX welcome page in your browser.
+
+## 2. Software prerequisites
+
+Before starting, make sure you have:
+
+- Docker Desktop
+- Minikube
+- kubectl
+- VS Code (optional, but useful)
+
+Important: Start Docker Desktop before executing Minikube commands if you're using the Docker driver.
+
+## 3. Execute the program step by step
+
+Open VS Code → Terminal → New Terminal.
+
+You can also use PowerShell or Command Prompt.
+
+### Step 1: Start Minikube
+
+Execute:
+
+```
+minikube start
+```
+
+If you are using Docker Desktop, you can explicitly specify:
+
+```
+minikube start --driver=docker
+```
+
+What happens?
+
+- Minikube starts a Kubernetes cluster.
+- Docker provides the environment to run the cluster.
+- Kubernetes becomes ready to manage your application.
+
+Expected: Done! kubectl is now configured to use the minikube cluster.
+
+### Step 2: Check Minikube status
+
+```
+minikube status
+```
+
+This checks whether Minikube is running.
+
+You should see something similar to:
+
+```
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+```
+
+### Step 3: Check Kubernetes nodes
+
+```
+kubectl get nodes
+```
+
+Expected output:
+
+```
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   ...   ...
+```
+
+Meaning: Your Kubernetes cluster is ready.
+
+### Step 4: Check Minikube service (if necessary)
+
+Your manual shows these commands:
+
+```
+minikube delete
+minikube start --driver=docker
+```
+
+Use these only if your Minikube cluster has a startup or configuration problem. Do not delete a working cluster unnecessarily.
+
+## 4. Create the Deployment YAML file
+
+This is the most important step in your experiment.
+
+### Step 5: Create a file
+
+In VS Code:
+
+1. Create a new folder named `Program-7`.
+2. Open that folder.
+3. Create a new file.
+4. Name it:
+
+`nginx-deployment.yaml`
+
+Now copy and paste this complete code:
+
+```
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx-deployment
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+
+```
+
+Save the file using Ctrl + S.
+
+### Understand the YAML file
+
+| Code                   | Meaning                        |
+| ---------------------- | ------------------------------ |
+| apiVersion             | Kubernetes API version         |
+| kind: Deployment       | Creates a Deployment           |
+| name: nginx-deployment | Deployment name                |
+| replicas: 2            | Creates two application pods   |
+| app: nginx             | Label used to identify pods    |
+| containers             | Defines the container          |
+| image: nginx:latest    | Uses the NGINX image           |
+| containerPort: 80      | Application listens on port 80 |
+
+Remember: We are creating two replicas, which means Kubernetes will maintain two NGINX pods.
+
+### Step 6: Apply the Deployment file
+
+Go to the VS Code terminal.
+
+Make sure you are inside the `Program-7` folder.
+
+Execute:
+
+```
+kubectl apply -f nginx-deployment.yaml
+```
+
+Expected output:
+
+```
+deployment.apps/nginx-deployment created
+```
+
+What happened?
+
+Kubernetes reads your YAML file and creates the Deployment with two NGINX pods.
+
+### Step 7: Check Deployment and Pods
+
+First, execute:
+
+```
+kubectl get deployments
+```
+
+Expected output:
+
+```
+NAME               READY   UP-TO-DATE   AVAILABLE
+nginx-deployment   2/2     2            2
+```
+
+Now execute:
+
+```
+kubectl get pods
+```
+
+Expected output (pod names will differ):
+
+```
+NAME                                READY   STATUS
+nginx-deployment-xxxxxxxxxx-xxxxx   1/1     Running
+nginx-deployment-xxxxxxxxxx-yyyyy   1/1     Running
+```
+
+
+
+Important
+
+&#x20;Both pods should show `Running` and `1/1`.
+
+
+
+## 5. Expose the application using a Service
+
+Now your NGINX application is running inside Kubernetes, but we need a way to access it from outside the cluster.
+
+For that, we create a Kubernetes Service.
+
+### Step 8: Expose the Deployment
+
+Execute:
+
+```
+kubectl expose deployment nginx-deployment --type=NodePort --port=80
+```
+
+Expected output:
+
+```
+service/nginx-deployment exposed
+```
+
+Understand the command:
+
+| Command                     | Purpose                                 |
+| --------------------------- | --------------------------------------- |
+| kubectl expose              | Exposes an application                  |
+| deployment nginx-deployment | Selects our Deployment                  |
+| --type=NodePort             | Makes it accessible through a node port |
+| --port=80                   | Exposes port 80                         |
+
+### Step 9: Check the Service
+
+Execute:
+
+```
+kubectl get services
+```
+
+Expected output:
+
+```
+NAME               TYPE        CLUSTER-IP
+kubernetes         ClusterIP   ...
+nginx-deployment   NodePort    ...
+```
+
+You should see `nginx-deployment` with type `NodePort`.
+
+### Step 10: Access the Web Application
+
+This is the final and most interesting step!
+
+Execute:
+
+```
+minikube service nginx-deployment
+```
+
+What happens?
+
+1. Minikube finds the NodePort service.
+2. It provides an accessible URL.
+3. Your default browser opens.
+4. The NGINX welcome page appears.
+
+[Exploring Microsoft Radius Application Platform - The New Stack](https://images.openai.com/static-rsc-4/TVh8NxOjrWasvQG3Ae95i_dL5bEu1nzCiftb6WYyr_LjVr4xiLzAtNVMkOMzC6ltoVuIbgWdRjISZ7WqIkfxo7zjjKHoeRP3LtK6wQOdnmlLpvhqERsg61q_SmMtQ8oMgSVNPldOcUffitxZS8h-BHqaUXWQmQKL24qPYpJdOz0?purpose=inline)
+
+[thenewstack.io](https://thenewstack.io/exploring-microsoft-radius-application-platform/?utm_source=chatgpt.com)
+
+Successful execution
+
+If you see Welcome to nginx!, congratulations! Your Kubernetes deployment is successful.
+
+## 6. Cleanup process
+
+After completing the experiment, remove the resources you created.
+
+### Step 11: Delete the Service
+
+```
+kubectl delete service nginx-deployment
+```
+
+Expected output:
+
+```
+service "nginx-deployment" deleted
+```
+
+### Step 12: Delete the Deployment
+
+```
+kubectl delete deployment nginx-deployment
+```
+
+Expected output:
+
+```
+deployment.apps "nginx-deployment" deleted
+```
+
+This also removes the two pods managed by the Deployment.
+
+Finally, stop Minikube:
+
+```
+minikube stop
+```
+
+That's it! Your experiment is complete.
+
+# 7. Complete command list for your lab exam
+
+This is the order you should remember and execute during your practical examination.
+
+Program 7 – Quick execution
+
+12 main commands
+
+0 of 12 completed
+
+0%
+
+Step 1
+
+minikube start --driver=docker
+
+Step 2
+
+minikube status
+
+Step 3
+
+kubectl get nodes
+
+Step 4
+
+kubectl apply -f nginx-deployment.yaml
+
+Step 5
+
+kubectl get deployments
+
+Step 6
+
+kubectl get pods
+
+Step 7
+
+kubectl expose deployment nginx-deployment --type=NodePort --port=80
+
+Step 8
+
+kubectl get services
+
+Step 9
+
+minikube service nginx-deployment
+
+Step 10
+
+kubectl delete service nginx-deployment
+
+Step 11
+
+kubectl delete deployment nginx-deployment
+
+Step 12
+
+minikube stop
+
+Reset checklist
+
+Important: Create and save `nginx-deployment.yaml` before executing the `kubectl apply` command.
+
+# 8. Common errors and solutions
+
+| Error                        | Solution                                    |
+| ---------------------------- | ------------------------------------------- |
+| Minikube not starting        | Start Docker Desktop first                  |
+| kubectl not recognized       | Install kubectl and configure PATH          |
+| Docker daemon error          | Start Docker Desktop                        |
+| Pod showing ImagePullBackOff | Check internet connection and image name    |
+| Pod showing Pending          | Check `kubectl describe pod POD_NAME`       |
+| Port already in use          | Check existing Minikube or Docker processes |
+
+If pods take some time to start, execute:
+
+```
+kubectl get pods -w
+```
+
+Press `Ctrl + C` when you want to stop watching.
+
+# 9. What to write in your lab record
+
+Aim:
+
+To deploy a web application on Kubernetes using Minikube and expose it through a NodePort Service.
+
+Software Requirements:
+
+1. Docker Desktop
+2. Minikube
+3. Kubernetes kubectl
+4. Visual Studio Code
+
+Result:
+
+Successfully deployed an NGINX web application using Kubernetes Minikube, created two replicas, exposed the application using a NodePort Service, and accessed it through a web browser.
+
+# 10. Viva questions you should know
+
+| Question               | Answer                                                                 |
+| ---------------------- | ---------------------------------------------------------------------- |
+| 1. What is Kubernetes? | An open-source container orchestration platform.                       |
+| 2. What is Minikube?   | A tool that runs Kubernetes locally.                                   |
+| 3. What is a Pod?      | The smallest deployable unit in Kubernetes.                            |
+| 4. What is Deployment? | Manages application Pods and replicas.                                 |
+| 5. What is NGINX?      | A web server and reverse proxy.                                        |
+| 6. What is YAML?       | A human-readable data serialization format.                            |
+| 7. What is kubectl?    | Command-line tool for Kubernetes.                                      |
+| 8. What is NodePort?   | A Service type that exposes an application through a port on the node. |
+| 9. What is a Replica?  | An additional running copy of an application Pod.                      |
+| 10. What is a Service? | Provides a stable network endpoint to access Pods.                     |
+
+## My recommendation before your practical exam
+
+Don't try to memorize all 12 commands blindly. Understand this simple flow:
+
+1\. Start Minikube
+
+Start Kubernetes cluster
+
+2\. Create YAML
+
+Define NGINX Deployment
+
+3\. Apply Deployment
+
+Create two Pods
+
+4\. Expose Service
+
+Create NodePort
+
+5\. Open Browser
+
+Welcome to NGINX!
+
+One question: Are you going to execute this experiment on Windows laptop using Docker Desktop and VS Code, or on Ubuntu/Linux?
+
+I can guide you through the actual installation and execution from zero, so you can perform the complete experiment yourself without getting stuck.
