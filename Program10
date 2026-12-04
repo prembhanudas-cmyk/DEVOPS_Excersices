@@ -1,0 +1,128 @@
+Step 1: Start Minikube with CPU and Memory Allocation
+
+minikube start --cpus=2 --memory=4096
+
+Step 2: Enable Kubernetes Dashboard
+
+minikube dashboard
+
+Step 3: Create Project Directory
+
+mkdir Program-10
+cd Program-10
+
+Step 4: Create YAML Files
+
+touch deployment.yaml
+touch service.yaml
+
+Step 5: Create Deployment File
+
+nano deployment.yaml
+
+Enter the following code:
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+
+Save the file.
+
+Step 6: Create Service File
+
+nano service.yaml
+
+Enter the following code:
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  selector:
+    app: nginx
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: NodePort
+
+Save the file.
+
+Step 7: Apply Resources
+
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+
+Step 8: Check Pods
+
+kubectl get pods
+
+Step 9: Check Nodes
+
+kubectl get nodes
+
+Step 10: Check Services
+
+kubectl get svc
+
+Step 11: Check Pod Logs
+
+kubectl get pods
+
+kubectl logs <pod-name>
+
+Step 12: Describe Pod Details
+
+kubectl describe pod <pod-name>
+
+Step 13: Access Application via Minikube
+
+minikube service nginx-service
+
+Step 14: Monitor Kubernetes Dashboard
+
+minikube dashboard
+
+Step 15: Display All Pods
+
+kubectl get pods -A
+
+Step 16: Cleanup Process
+
+Delete all Pods:
+
+kubectl delete pods --all
+
+Delete all Services:
+
+kubectl delete svc --all
+
+Delete all Deployments:
+
+kubectl delete deployments --all
+
+Alternatively, remove only the resources created by this program:
+
+kubectl delete -f service.yaml
+kubectl delete -f deployment.yaml
+
+RESULT
+
+Successfully demonstrated Kubernetes Dashboard and CLI for cluster monitoring using Minikube, Deployment and Service resources.
